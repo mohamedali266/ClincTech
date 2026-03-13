@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block page_title %}تفاصيل الدواء{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">تفاصيل الدواء</h4>
+            <div>
+                <a href="{% url 'current_medication_update' medication.pk %}" class="btn btn-warning me-2">
+                    <i class="bi bi-pencil me-2"></i>تعديل
+                </a>
+                <a href="{% url 'current_medication_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-right me-2"></i>العودة للقائمة
+                </a>
+            </div>
+        </div>
+
+        <!-- Medication Details -->
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">معلومات المريض</h6>
+                        <p><strong>اسم المريض:</strong> {{ medication.patient.full_name }}</p>
+                        <p><strong>رقم الملف:</strong> {{ medication.patient.file_number }}</p>
+                        <p><strong>رقم الهاتف:</strong> {{ medication.patient.phone }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">تفاصيل العلاج</h6>
+                        <p><strong>اسم الدواء:</strong> {{ medication.medication_name }}</p>
+                        <p><strong>الجرعة:</strong> {{ medication.dosage }}</p>
+                        <p><strong>التكرار:</strong> {{ medication.get_frequency_display }}</p>
+                        <p>
+                            <strong>الحالة:</strong>
+                            {% if medication.is_active %}
+                                <span class="badge bg-success">نشط</span>
+                            {% else %}
+                                <span class="badge bg-secondary">غير نشط</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">مدة العلاج</h6>
+                        <p><strong>تاريخ البدء:</strong> {{ medication.start_date|date:"d/m/Y" }}</p>
+                        <p><strong>تاريخ الانتهاء:</strong>
+                            {% if medication.end_date %}
+                                {{ medication.end_date|date:"d/m/Y" }}
+                            {% else %}
+                                غير محدد ( مستمر )
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">معلومات إضافية</h6>
+                        <p><strong>السبب/التشخيص:</strong>
+                            {% if medication.reason %}
+                                {{ medication.reason }}
+                            {% else %}
+                                غير محدد
+                            {% endif %}
+                        </p>
+                        <p><strong>الطبيب المُعالج:</strong>
+                            {% if medication.prescribed_by %}
+                                {{ medication.prescribed_by.get_full_name }}
+                            {% else %}
+                                غير محدد
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                {% if medication.notes %}
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-muted mb-3">ملاحظات</h6>
+                        <p>{{ medication.notes|linebreaks }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-12">
+                        <small class="text-muted">
+                            <strong>تاريخ الإنشاء:</strong> {{ medication.created_at|date:"d/m/Y H:i" }} |
+                            <strong>آخر تحديث:</strong> {{ medication.updated_at|date:"d/m/Y H:i" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Button -->
+        <div class="mt-4">
+            <a href="{% url 'current_medication_delete' medication.pk %}" class="btn btn-danger"
+               onclick="return confirm('هل أنت متأكد من حذف هذا الدواء؟')">
+                <i class="bi bi-trash me-2"></i>حذف الدواء
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

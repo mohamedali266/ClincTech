@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block page_title %}حذف نتيجة التحليل{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">تأكيد الحذف</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="bi bi-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                </div>
+
+                <h6 class="mb-3">هل أنت متأكد من حذف نتيجة التحليل التالية؟</h6>
+
+                <div class="alert alert-info text-start">
+                    <strong>اسم التحليل:</strong> {{ test_result.test_name }}<br>
+                    <strong>التاريخ:</strong> {{ test_result.test_date|date:"d/m/Y" }}<br>
+                    <strong>المريض:</strong> {{ test_result.medical_record.patient.full_name }}
+                </div>
+
+                <p class="text-muted mb-4">لا يمكن التراجع عن هذا الإجراء.</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'medical_record_detail' test_result.medical_record.pk %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle me-2"></i>إلغاء
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-2"></i>حذف
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+
+{% block page_title %}تقرير الشهري - {{ month|date:"F Y" }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">تقرير الشهر</h4>
+            <div class="d-flex gap-2">
+                <form method="get" class="d-flex gap-2">
+                    <select name="month" class="form-select" style="width: auto;">
+                        <option value="1" {% if month == 1 %}selected{% endif %}>يناير</option>
+                        <option value="2" {% if month == 2 %}selected{% endif %}>فبراير</option>
+                        <option value="3" {% if month == 3 %}selected{% endif %}>مارس</option>
+                        <option value="4" {% if month == 4 %}selected{% endif %}>أبريل</option>
+                        <option value="5" {% if month == 5 %}selected{% endif %}>مايو</option>
+                        <option value="6" {% if month == 6 %}selected{% endif %}>يونيو</option>
+                        <option value="7" {% if month == 7 %}selected{% endif %}>يوليو</option>
+                        <option value="8" {% if month == 8 %}selected{% endif %}>أغسطس</option>
+                        <option value="9" {% if month == 9 %}selected{% endif %}>سبتمبر</option>
+                        <option value="10" {% if month == 10 %}selected{% endif %}>أكتوبر</option>
+                        <option value="11" {% if month == 11 %}selected{% endif %}>نوفمبر</option>
+                        <option value="12" {% if month == 12 %}selected{% endif %}>ديسمبر</option>
+                    </select>
+                    <select name="year" class="form-select" style="width: auto;">
+                        {% for y in years %}
+                            <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+                <a href="{% url 'financial_dashboard' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-right me-1"></i>العودة
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="bi bi-currency-dollar display-5 mb-2"></i>
+                <h3>{{ total_income|floatformat:2 }} ج.م</h3>
+                <p class="mb-0">إجمالي الإيرادات</p>
+                {% if income_change != 0 %}
+                    <small>
+                        {% if income_change > 0 %}
+                            <i class="bi bi-arrow-up"></i> {{ income_change|floatformat:1 }}% عن الشهر السابق
+                        {% else %}
+                            <i class="bi bi-arrow-down"></i> {{ income_change|floatformat:1 }}% عن الشهر السابق
+                        {% endif %}
+                    </small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="bi bi-receipt display-5 mb-2"></i>
+                <h3>{{ total_invoices }}</h3>
+                <p class="mb-0">عدد الفواتير</p>
+                <small>متوسط {{ avg_income|floatformat:2 }} ج.م/فاتورة</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <i class="bi bi-people display-5 mb-2"></i>
+                <h3>{{ total_patients }}</h3>
+                <p class="mb-0">مرضى</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-check display-5 mb-2"></i>
+                <h3>{{ completed_appointments }}</h3>
+                <p class="mb-0">مواعيد مكتملة</p>
+                <small>من {{ total_appointments }} إجمالي</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Income by Service Type -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">الإيرادات حسب نوع الخدمة</h5>
+            </div>
+            <div class="card-body">
+                {% if income_by_service %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>نوع الخدمة</th>
+                                <th>العدد</th>
+                                <th>الإجمالي</th>
+                                <th>النسبة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for service in income_by_service %}
+                            <tr>
+                                <td>
+                                    {% if service.service_type == 'examination' %}
+                                        <i class="bi bi-search me-1"></i>كشف
+                                    {% elif service.service_type == 'consultation' %}
+                                        <i class="bi bi-chat-dots me-1"></i>استشارة
+                                    {% elif service.service_type == 'follow_up' %}
+                                        <i class="bi bi-arrow-repeat me-1"></i>متابعة
+                                    {% else %}
+                                        {{ service.service_type }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ service.count }}</td>
+                                <td><strong>{{ service.service_total|floatformat:2 }} ج.م</strong></td>
+                                <td>
+                                    <div class="progress" style="height: 20px; width: 100px;">
+                                        <div class="progress-bar bg-primary" role="progressbar" 
+                                             style="width: {% widthratio service.service_total total_income 100 %}%">
+                                            {% widthratio service.service_total total_income 100 %}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0">لا توجد خدمات هذا الشهر</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">الإيرادات حسب الطبيب</h5>
+            </div>
+            <div class="card-body">
+                {% if income_by_doctor %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>الطبيب</th>
+                                <th>الإيرادات</th>
+                                <th>النسبة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doctor in income_by_doctor %}
+                            <tr>
+                                <td>{{ doctor.doctor__first_name }} {{ doctor.doctor__last_name }}</td>
+                                <td><strong>{{ doctor.doctor_total|floatformat:2 }} ج.م</strong></td>
+                                <td>
+                                    <div class="progress" style="height: 20px; width: 100px;">
+                                        <div class="progress-bar bg-success" role="progressbar" 
+                                             style="width: {% widthratio doctor.doctor_total total_income 100 %}%">
+                                            {% widthratio doctor.doctor_total total_income 100 %}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-person-badge display-4 mb-2"></i>
+                    <p class="mb-0">لا توجد إيرادات للأطباء</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Income Chart -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">الإيرادات اليومية</h5>
+    </div>
+    <div class="card-body">
+        {% if income_by_day %}
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>اليوم</th>
+                        <th>الإيرادات</th>
+                        <th>عدد الفواتير</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day in income_by_day %}
+                    <tr>
+                        <td>{{ day.invoice_date|date:"d/m/Y (l)" }}</td>
+                        <td><strong>{{ day.daily_total|floatformat:2 }} ج.م</strong></td>
+                        <td>{{ day.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            <p class="mb-0">لا توجد إيرادات هذا الشهر</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+
+{% block page_title %}تفاصيل السجل الطبي{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Medical Record Details -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">تفاصيل السجل الطبي</h5>
+                <div>
+                    <a href="{% url 'medical_record_update' record.pk %}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil me-1"></i>تعديل
+                    </a>
+                    <a href="{% url 'medical_record_delete' record.pk %}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('هل أنت متأكد من حذف هذا السجل الطبي؟')">
+                        <i class="bi bi-trash me-1"></i>حذف
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Patient Information -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">المريض</h6>
+                        <p class="mb-1"><strong>{{ record.patient.full_name }}</strong></p>
+                        <p class="text-muted small mb-0">{{ record.patient.age }} سنة، {{ record.patient.get_gender_display }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">الطبيب</h6>
+                        <p class="mb-1"><strong>{{ record.doctor.get_full_name }}</strong></p>
+                        {% if record.doctor.specialization %}
+                        <p class="text-muted small mb-0">{{ record.doctor.specialization }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Visit Information -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">تاريخ الزيارة</h6>
+                        <p class="mb-0">{{ record.visit_date|date:"l، d F Y" }}</p>
+                        <p class="text-muted small">{{ record.visit_date|date:"H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">تاريخ الإنشاء</h6>
+                        <p class="mb-0">{{ record.created_at|date:"l، d F Y" }}</p>
+                        <p class="text-muted small">{{ record.created_at|date:"H:i" }}</p>
+                    </div>
+                </div>
+
+                <!-- Medical Details -->
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-muted mb-3">التفاصيل الطبية</h6>
+
+                        <!-- Diagnosis -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">التشخيص:</label>
+                            <div class="border rounded p-3 bg-light">
+                                {{ record.diagnosis }}
+                            </div>
+                        </div>
+
+                        <!-- Symptoms -->
+                        {% if record.symptoms %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">الأعراض:</label>
+                            <div class="border rounded p-3 bg-light">
+                                {{ record.symptoms }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Treatment -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">العلاج:</label>
+                            <div class="border rounded p-3 bg-light">
+                                {{ record.treatment }}
+                            </div>
+                        </div>
+
+                        <!-- Prescription -->
+                        {% if record.prescription %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">الوصفة الطبية:</label>
+                            <div class="border rounded p-3 bg-light">
+                                {{ record.prescription }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Notes -->
+                        {% if record.notes %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">ملاحظات:</label>
+                            <div class="border rounded p-3 bg-light">
+                                {{ record.notes }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Follow-up Date -->
+                        {% if record.follow_up_date %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">موعد المتابعة:</label>
+                            <div class="border rounded p-3 bg-warning text-dark">
+                                {{ record.follow_up_date|date:"l، d F Y" }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Results Sidebar -->
+    <div class="col-lg-4">
+        <!-- Test Results -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">نتائج التحاليل</h6>
+                <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addTestModal">
+                    <i class="bi bi-plus-circle me-1"></i>إضافة
+                </button>
+            </div>
+            <div class="card-body">
+                {% if record.test_results.all %}
+                <div class="list-group list-group-flush">
+                    {% for test in record.test_results.all %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ test.test_name }}</h6>
+                                <p class="mb-1 small text-muted">{{ test.test_date|date:"d/m/Y" }}</p>
+                                <p class="mb-1">{{ test.result }}</p>
+                                {% if test.normal_range %}
+                                <small class="text-info">المدى الطبيعي: {{ test.normal_range }}</small>
+                                {% endif %}
+                                {% if test.is_normal is not None %}
+                                    {% if test.is_normal %}
+                                        <span class="badge bg-success ms-2">طبيعي</span>
+                                    {% else %}
+                                        <span class="badge bg-danger ms-2">غير طبيعي</span>
+                                    {% endif %}
+                                {% endif %}
+                                {% if test.notes %}
+                                <p class="mb-0 small text-muted">{{ test.notes }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex gap-1">
+                                {% if test.attachment %}
+                                <a href="{{ test.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-primary" title="عرض المرفق">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'test_result_update' test.pk %}" class="btn btn-sm btn-outline-warning" title="تعديل">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'test_result_delete' test.pk %}" class="btn btn-sm btn-outline-danger" title="حذف"
+                                   onclick="return confirm('هل أنت متأكد من حذف هذا التحليل؟')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-clipboard-x text-muted mb-2" style="font-size: 2rem;"></i>
+                    <p class="text-muted mb-0">لا توجد نتائج تحاليل</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">إجراءات سريعة</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'patient_detail' record.patient.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-person me-2"></i>عرض المريض
+                    </a>
+                    <a href="{% url 'medical_record_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-list me-2"></i>السجلات الطبية
+                    </a>
+                    <a href="{% url 'appointment_create' %}" class="btn btn-outline-success">
+                        <i class="bi bi-calendar-plus me-2"></i>موعد جديد
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Test Result Modal -->
+<div class="modal fade" id="addTestModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="post" enctype="multipart/form-data" action="{% url 'test_result_create' record.pk %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة نتيجة تحليل</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.test_name.id_for_label }}" class="form-label">اسم التحليل</label>
+                                <input type="text" class="form-control" id="{{ form.test_name.id_for_label }}" name="test_name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.test_type.id_for_label }}" class="form-label">نوع التحليل</label>
+                                <select class="form-select" id="{{ form.test_type.id_for_label }}" name="test_type">
+                                    <option value="blood">تحاليل دم</option>
+                                    <option value="urine">تحاليل بول</option>
+                                    <option value="xray">أشعة سينية</option>
+                                    <option value="ultrasound">موجات صوتية</option>
+                                    <option value="ct">أشعة مقطعية</option>
+                                    <option value="mri">رنين مغناطيسي</option>
+                                    <option value="ecg">تخطيط قلب</option>
+                                    <option value="other">أخرى</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.test_date.id_for_label }}" class="form-label">تاريخ التحليل</label>
+                                <input type="date" class="form-control" id="{{ form.test_date.id_for_label }}" name="test_date" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.result.id_for_label }}" class="form-label">النتيجة</label>
+                                <textarea class="form-control" id="{{ form.result.id_for_label }}" name="result" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="{{ form.normal_range.id_for_label }}" class="form-label">المدى الطبيعي</label>
+                                <input type="text" class="form-control" id="{{ form.normal_range.id_for_label }}" name="normal_range">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="{{ form.unit.id_for_label }}" class="form-label">الوحدة</label>
+                                <input type="text" class="form-control" id="{{ form.unit.id_for_label }}" name="unit">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">الحالة</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="is_normal" id="normal" value="True">
+                                    <label class="form-check-label" for="normal">طبيعي</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="is_normal" id="abnormal" value="False">
+                                    <label class="form-check-label" for="abnormal">غير طبيعي</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">ملاحظات</label>
+                        <textarea class="form-control" id="{{ form.notes.id_for_label }}" name="notes" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.attachment.id_for_label }}" class="form-label">المرفق</label>
+                        <input type="file" class="form-control" id="{{ form.attachment.id_for_label }}" name="attachment">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="performed_by" class="form-label">أجرى التحليل</label>
+                                <input type="text" class="form-control" id="performed_by" name="performed_by">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="lab_name" class="form-label">اسم المعمل</label>
+                                <input type="text" class="form-control" id="lab_name" name="lab_name">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-success">حفظ التحليل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Back Button -->
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{% url 'medical_record_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>العودة للسجلات الطبية
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block page_title %}إدارة الحساسيات{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">الحساسيات</h4>
+            <a href="{% url 'allergy_create' %}" class="btn btn-primary">
+                <i class="bi bi-exclamation-triangle me-2"></i>إضافة حساسية جديدة
+            </a>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">البحث والتصفية</h6>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="patient_name" class="form-label">اسم المريض</label>
+                        <input type="text" class="form-control" id="patient_name" name="patient_name" value="{{ request.GET.patient_name }}" placeholder="ابحث باسم المريض...">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="allergen" class="form-label">المادة المسببة</label>
+                        <input type="text" class="form-control" id="allergen" name="allergen" value="{{ request.GET.allergen }}" placeholder="ابحث بالمادة المسببة...">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="severity" class="form-label">مستوى الخطورة</label>
+                        <select class="form-select" id="severity" name="severity">
+                            <option value="">كل المستويات</option>
+                            <option value="mild" {% if request.GET.severity == 'mild' %}selected{% endif %}>خفيف</option>
+                            <option value="moderate" {% if request.GET.severity == 'moderate' %}selected{% endif %}>متوسط</option>
+                            <option value="severe" {% if request.GET.severity == 'severe' %}selected{% endif %}>خطير</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-outline-primary me-2">
+                            <i class="bi bi-search me-1"></i>بحث
+                        </button>
+                        <a href="{% url 'allergy_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i>مسح البحث
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Allergies Table -->
+        <div class="card">
+            <div class="card-body">
+                {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>المريض</th>
+                                <th>المادة المسببة</th>
+                                <th>رد الفعل</th>
+                                <th>مستوى الخطورة</th>
+                                <th>تاريخ التشخيص</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for allergy in page_obj %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'patient_detail' allergy.patient.pk %}">{{ allergy.patient.full_name }}</a>
+                                    <br>
+                                    <small class="text-muted">{{ allergy.patient.file_number }}</small>
+                                </td>
+                                <td>{{ allergy.allergen }}</td>
+                                <td>{{ allergy.reaction|truncatechars:30 }}</td>
+                                <td>
+                                    {% if allergy.severity == 'severe' %}
+                                        <span class="badge bg-danger">خطير</span>
+                                    {% elif allergy.severity == 'moderate' %}
+                                        <span class="badge bg-warning text-dark">متوسط</span>
+                                    {% else %}
+                                        <span class="badge bg-success">خفيف</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if allergy.diagnosed_date %}
+                                        {{ allergy.diagnosed_date|date:"d/m/Y" }}
+                                    {% else %}
+                                        <span class="text-muted">غير محدد</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'allergy_detail' allergy.pk %}" class="btn btn-sm btn-outline-info" title="عرض">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{% url 'allergy_update' allergy.pk %}" class="btn btn-sm btn-outline-warning" title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'allergy_delete' allergy.pk %}" class="btn btn-sm btn-outline-danger" title="حذف"
+                                           onclick="return confirm('هل أنت متأكد من حذف هذه الحساسية؟')">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Allergies pagination" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                السابق
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                التالي
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-exclamation-triangle display-1 text-muted mb-3"></i>
+                    <h5 class="text-muted">لا توجد حساسيات مسجلة</h5>
+                    <p class="text-muted">ابدأ بإضافة حساسية جديدة</p>
+                    <a href="{% url 'allergy_create' %}" class="btn btn-primary">
+                        <i class="bi bi-exclamation-triangle me-2"></i>إضافة أول حساسية
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

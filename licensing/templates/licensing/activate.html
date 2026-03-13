@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Activate License - ClinicTech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-key"></i> ClinicTech License Activation</h4>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> License Required</h5>
+                        <p>ClinicTech requires a valid license to operate. Please enter your license key below to activate the system.</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.license_key.id_for_label }}" class="form-label">License Key</label>
+                            {{ form.license_key }}
+                            <div class="form-text">Enter the license key in the format CLT-XXXX-XXXX-XXXX-XXXX</div>
+                            {% if form.license_key.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.license_key.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check-circle"></i> Activate License
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="mt-4 text-center">
+                        <p class="text-muted">
+                            <i class="fas fa-shield-alt"></i> Your license will be valid for 365 days from activation.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

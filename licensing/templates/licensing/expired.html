@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}License Expired - ClinicTech{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> License Expired</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <h5><i class="fas fa-times-circle"></i> Your ClinicTech License Has Expired</h5>
+                        <p>The system is now operating in <strong>read-only mode</strong>. You can view existing data but cannot create, edit, or delete records.</p>
+                    </div>
+                    
+                    <div class="card mb-3">
+                        <div class="card-body text-center">
+                            <h3 class="text-danger">License Expired</h3>
+                            <p class="lead">Please renew your license to restore full functionality.</p>
+                            <a href="{% url 'licensing:renew' %}" class="btn btn-success btn-lg">
+                                <i class="fas fa-sync"></i> Renew License Now
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0"><i class="fas fa-check"></i> Available in Read-Only Mode</h6>
+                                </div>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item"><i class="fas fa-eye text-info"></i> View patient records</li>
+                                    <li class="list-group-item"><i class="fas fa-eye text-info"></i> View appointment history</li>
+                                    <li class="list-group-item"><i class="fas fa-eye text-info"></i> View medical records</li>
+                                    <li class="list-group-item"><i class="fas fa-eye text-info"></i> Generate reports</li>
+                                    <li class="list-group-item"><i class="fas fa-eye text-info"></i> Export data</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0"><i class="fas fa-lock"></i> Blocked in Read-Only Mode</h6>
+                                </div>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item"><i class="fas fa-ban text-danger"></i> Create new patients</li>
+                                    <li class="list-group-item"><i class="fas fa-ban text-danger"></i> Edit patient records</li>
+                                    <li class="list-group-item"><i class="fas fa-ban text-danger"></i> Schedule appointments</li>
+                                    <li class="list-group-item"><i class="fas fa-ban text-danger"></i> Update medical records</li>
+                                    <li class="list-group-item"><i class="fas fa-ban text-danger"></i> Delete records</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <p class="text-muted">
+                            <i class="fas fa-phone"></i> Contact support@clinittech.com for license renewal assistance.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+# Django Framework
+Django==5.2.5
+
+# Production WSGI Server
+gunicorn==23.0.0
+
+# Database
+psycopg2-binary==2.9.10
+
+# Django Packages
+django-crispy-forms==2.4
+django-filter==25.2
+django-import-export==4.3.10
+crispy-bootstrap5==2025.6
+
+# Excel handling
+openpyxl==3.1.2
+
+# WhiteNoise for static files (optional but recommended)
+whitenoise==6.8.2
+
+# Python Decouple for environment variables (optional)
+python-decouple==3.8

@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block page_title %}الأدوية الحالية{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">الأدوية الحالية</h4>
+            <a href="{% url 'current_medication_create' %}" class="btn btn-primary">
+                <i class="bi bi-capsule me-2"></i>إضافة دواء جديد
+            </a>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">البحث والتصفية</h6>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="patient_name" class="form-label">اسم المريض</label>
+                        <input type="text" class="form-control" id="patient_name" name="patient_name" value="{{ request.GET.patient_name }}" placeholder="ابحث باسم المريض...">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="medication_name" class="form-label">اسم الدواء</label>
+                        <input type="text" class="form-control" id="medication_name" name="medication_name" value="{{ request.GET.medication_name }}" placeholder="ابحث باسم الدواء...">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="is_active" class="form-label">الحالة</label>
+                        <select class="form-select" id="is_active" name="is_active">
+                            <option value="">كل الحالات</option>
+                            <option value="true" {% if request.GET.is_active == 'true' %}selected{% endif %}>نشط</option>
+                            <option value="false" {% if request.GET.is_active == 'false' %}selected{% endif %}>غير نشط</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="date_from" class="form-label">من تاريخ</label>
+                        <input type="date" class="form-control" id="date_from" name="date_from" value="{{ request.GET.date_from }}">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-outline-primary me-2">
+                            <i class="bi bi-search me-1"></i>بحث
+                        </button>
+                        <a href="{% url 'current_medication_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i>مسح البحث
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Medications Table -->
+        <div class="card">
+            <div class="card-body">
+                {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>المريض</th>
+                                <th>الدواء</th>
+                                <th>الجرعة</th>
+                                <th>التكرار</th>
+                                <th>تاريخ البدء</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for medication in page_obj %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'patient_detail' medication.patient.pk %}">{{ medication.patient.full_name }}</a>
+                                    <br>
+                                    <small class="text-muted">{{ medication.patient.file_number }}</small>
+                                </td>
+                                <td>
+                                    {{ medication.medication_name }}
+                                    {% if medication.reason %}
+                                        <br>
+                                        <small class="text-muted">سبب: {{ medication.reason|truncatechars:20 }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ medication.dosage }}</td>
+                                <td>{{ medication.get_frequency_display }}</td>
+                                <td>{{ medication.start_date|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if medication.is_active %}
+                                        <span class="badge bg-success">نشط</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">غير نشط</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'current_medication_detail' medication.pk %}" class="btn btn-sm btn-outline-info" title="عرض">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{% url 'current_medication_update' medication.pk %}" class="btn btn-sm btn-outline-warning" title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'current_medication_delete' medication.pk %}" class="btn btn-sm btn-outline-danger" title="حذف"
+                                           onclick="return confirm('هل أنت متأكد من حذف هذا الدواء؟')">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Medications pagination" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                السابق
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                التالي
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-capsule display-1 text-muted mb-3"></i>
+                    <h5 class="text-muted">لا توجد أدوية مسجلة</h5>
+                    <p class="text-muted">ابدأ بإضافة دواء جديد</p>
+                    <a href="{% url 'current_medication_create' %}" class="btn btn-primary">
+                        <i class="bi bi-capsule me-2"></i>إضافة أول دواء
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

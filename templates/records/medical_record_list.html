@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block page_title %}إدارة السجلات الطبية{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">السجلات الطبية</h4>
+            <a href="{% url 'medical_record_create' %}" class="btn btn-primary">
+                <i class="bi bi-file-medical me-2"></i>إضافة سجل طبي جديد
+            </a>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">البحث والتصفية</h6>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="patient_name" class="form-label">اسم المريض</label>
+                        <input type="text" class="form-control" id="patient_name" name="patient_name" value="{{ request.GET.patient_name }}" placeholder="ابحث باسم المريض...">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="doctor_name" class="form-label">اسم الطبيب</label>
+                        <input type="text" class="form-control" id="doctor_name" name="doctor_name" value="{{ request.GET.doctor_name }}" placeholder="ابحث باسم الطبيب...">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="diagnosis" class="form-label">التشخيص</label>
+                        <input type="text" class="form-control" id="diagnosis" name="diagnosis" value="{{ request.GET.diagnosis }}" placeholder="ابحث بالتشخيص...">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="date_from" class="form-label">من تاريخ</label>
+                        <input type="date" class="form-control" id="date_from" name="date_from" value="{{ request.GET.date_from }}">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-outline-primary me-2">
+                            <i class="bi bi-search me-1"></i>بحث
+                        </button>
+                        <a href="{% url 'medical_record_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i>مسح البحث
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Medical Records Table -->
+        <div class="card">
+            <div class="card-body">
+                {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>المريض</th>
+                                <th>الطبيب</th>
+                                <th>التاريخ</th>
+                                <th>التشخيص</th>
+                                <th>العلاج</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in page_obj %}
+                            <tr>
+                                <td>{{ record.patient.full_name }}</td>
+                                <td>{{ record.doctor.get_full_name }}</td>
+                                <td>
+                                    <div>
+                                        <strong>{{ record.visit_date|date:"d/m/Y" }}</strong>
+                                    </div>
+                                    <small class="text-muted">{{ record.visit_date|date:"H:i" }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ record.diagnosis|truncatechars:30 }}</span>
+                                </td>
+                                <td>{{ record.treatment|truncatechars:50 }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'medical_record_detail' record.pk %}" class="btn btn-sm btn-outline-info" title="عرض">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{% url 'medical_record_update' record.pk %}" class="btn btn-sm btn-outline-warning" title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'medical_record_delete' record.pk %}" class="btn btn-sm btn-outline-danger" title="حذف"
+                                           onclick="return confirm('هل أنت متأكد من حذف هذا السجل الطبي؟')">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Medical records pagination" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                السابق
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                التالي
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-file-medical display-1 text-muted mb-3"></i>
+                    <h5 class="text-muted">لا توجد سجلات طبية</h5>
+                    <p class="text-muted">ابدأ بإضافة سجل طبي جديد</p>
+                    <a href="{% url 'medical_record_create' %}" class="btn btn-primary">
+                        <i class="bi bi-file-medical me-2"></i>إضافة أول سجل طبي
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

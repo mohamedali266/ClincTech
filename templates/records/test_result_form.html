@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ title }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.test_name.label_tag }}
+                                {{ form.test_name }}
+                                {% if form.test_name.errors %}
+                                    <div class="text-danger small">{{ form.test_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.test_type.label_tag }}
+                                {{ form.test_type }}
+                                {% if form.test_type.errors %}
+                                    <div class="text-danger small">{{ form.test_type.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.test_date.label_tag }}
+                                {{ form.test_date }}
+                                {% if form.test_date.errors %}
+                                    <div class="text-danger small">{{ form.test_date.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.result.label_tag }}
+                                {{ form.result }}
+                                {% if form.result.errors %}
+                                    <div class="text-danger small">{{ form.result.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.normal_range.label_tag }}
+                                {{ form.normal_range }}
+                                {% if form.normal_range.errors %}
+                                    <div class="text-danger small">{{ form.normal_range.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.unit.label_tag }}
+                                {{ form.unit }}
+                                {% if form.unit.errors %}
+                                    <div class="text-danger small">{{ form.unit.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.is_normal.label_tag }}
+                                {{ form.is_normal }}
+                                {% if form.is_normal.errors %}
+                                    <div class="text-danger small">{{ form.is_normal.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.notes.label_tag }}
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger small">{{ form.notes.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.attachment.label_tag }}
+                        {{ form.attachment }}
+                        {% if form.attachment.errors %}
+                            <div class="text-danger small">{{ form.attachment.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.performed_by.label_tag }}
+                                {{ form.performed_by }}
+                                {% if form.performed_by.errors %}
+                                    <div class="text-danger small">{{ form.performed_by.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.lab_name.label_tag }}
+                                {{ form.lab_name }}
+                                {% if form.lab_name.errors %}
+                                    <div class="text-danger small">{{ form.lab_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'medical_record_detail' record.pk %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>العودة
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle me-2"></i>حفظ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

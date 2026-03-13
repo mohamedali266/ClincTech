@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block page_title %}أداء الأطباء - {{ month|date:"F Y" }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">أداء الأطباء</h4>
+            <div class="d-flex gap-2">
+                <form method="get" class="d-flex gap-2">
+                    <select name="month" class="form-select" style="width: auto;">
+                        <option value="1" {% if month == 1 %}selected{% endif %}>يناير</option>
+                        <option value="2" {% if month == 2 %}selected{% endif %}>فبراير</option>
+                        <option value="3" {% if month == 3 %}selected{% endif %}>مارس</option>
+                        <option value="4" {% if month == 4 %}selected{% endif %}>أبريل</option>
+                        <option value="5" {% if month == 5 %}selected{% endif %}>مايو</option>
+                        <option value="6" {% if month == 6 %}selected{% endif %}>يونيو</option>
+                        <option value="7" {% if month == 7 %}selected{% endif %}>يوليو</option>
+                        <option value="8" {% if month == 8 %}selected{% endif %}>أغسطس</option>
+                        <option value="9" {% if month == 9 %}selected{% endif %}>سبتمبر</option>
+                        <option value="10" {% if month == 10 %}selected{% endif %}>أكتوبر</option>
+                        <option value="11" {% if month == 11 %}selected{% endif %}>نوفمبر</option>
+                        <option value="12" {% if month == 12 %}selected{% endif %}>ديسمبر</option>
+                    </select>
+                    <select name="year" class="form-select" style="width: auto;">
+                        {% for y in years %}
+                            <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+                <a href="{% url 'financial_dashboard' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-right me-1"></i>العودة
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h5 class="mb-0">الفترة: {{ month_start|date:"d/m/Y" }} إلى {{ month_end|date:"d/m/Y" }}</h5>
+        </div>
+    </div>
+</div>
+
+<!-- Doctor Performance Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">أداء الأطباء تفصيلياً</h5>
+    </div>
+    <div class="card-body">
+        {% if doctor_stats %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>الترتيب</th>
+                        <th>الطبيب</th>
+                        <th>الإيرادات</th>
+                        <th>إجمالي المواعيد</th>
+                        <th>المواعيد المكتملة</th>
+                        <th>نسبة الإكمال</th>
+                        <th>السجلات الطبية</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in doctor_stats %}
+                    <tr>
+                        <td>
+                            {% if forloop.counter == 1 %}
+                                <span class="badge bg-warning text-dark">1</span>
+                            {% elif forloop.counter == 2 %}
+                                <span class="badge bg-secondary">2</span>
+                            {% elif forloop.counter == 3 %}
+                                <span class="badge bg-warning" style="background-color: #cd7f32 !important;">3</span>
+                            {% else %}
+                                {{ forloop.counter }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <i class="bi bi-person-badge me-1"></i>
+                            {{ stat.doctor.get_full_name }}
+                        </td>
+                        <td>
+                            <strong class="text-success">{{ stat.total_income|floatformat:2 }} ج.م</strong>
+                        </td>
+                        <td>{{ stat.total_appointments }}</td>
+                        <td>{{ stat.completed_appointments }}</td>
+                        <td>
+                            {% if stat.total_appointments > 0 %}
+                                {% widthratio stat.completed_appointments stat.total_appointments 100 %}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </td>
+                        <td>{{ stat.total_records }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-people display-1 text-muted mb-3"></i>
+            <h5 class="text-muted">لا توجد بيانات للأطباء</h5>
+            <p class="text-muted">لا توجد مواعيد أو فواتير لهذا الشهر</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Performance Chart (Summary) -->
+{% if doctor_stats %}
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">مقارنة الإيرادات</h5>
+            </div>
+            <div class="card-body">
+                {% for stat in doctor_stats %}
+                {% if stat.total_income > 0 %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>{{ stat.doctor.get_full_name }}</span>
+                        <span>{{ stat.total_income|floatformat:2 }} ج.م</span>
+                    </div>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {% widthratio stat.total_income doctor_stats.0.total_income 100 %}%">
+                            {% widthratio stat.total_income doctor_stats.0.total_income 100 %}%
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">مقارنة المواعيد</h5>
+            </div>
+            <div class="card-body">
+                {% for stat in doctor_stats %}
+                {% if stat.total_appointments > 0 %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>{{ stat.doctor.get_full_name }}</span>
+                        <span>{{ stat.total_appointments }} موعد</span>
+                    </div>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-info" role="progressbar" 
+                             style="width: {% widthratio stat.total_appointments doctor_stats.0.total_appointments 100 %}%">
+                            {% widthratio stat.total_appointments doctor_stats.0.total_appointments 100 %}%
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

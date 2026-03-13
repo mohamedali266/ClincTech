@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block page_title %}حذف الحساسية{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">حذف الحساسية</h4>
+            <a href="{% url 'allergy_list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-right me-2"></i>العودة للقائمة
+            </a>
+        </div>
+
+        <!-- Delete Confirmation -->
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>تحذير!
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">هل أنت متأكد من حذف هذه الحساسية؟</p>
+                
+                <div class="alert alert-warning">
+                    <strong>المريض:</strong> {{ allergy.patient.full_name }}<br>
+                    <strong>المادة المسببة:</strong> {{ allergy.allergen }}<br>
+                    <strong>مستوى الخطورة:</strong> {{ allergy.get_severity_display }}
+                </div>
+
+                <p class="text-danger">
+                    <strong>تحذير:</strong> هذا الإجراء لا يمكن التراجع عنه. سيتم حذف جميع البيانات المتعلقة بهذه الحساسية بشكل دائم.
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-2"></i>نعم، احذف الحساسية
+                        </button>
+                        <a href="{% url 'allergy_list' %}" class="btn btn-secondary">
+                            لا، إلغاء
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

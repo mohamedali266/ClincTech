@@ -1,0 +1,593 @@
+{% extends 'base.html' %}
+
+{% block page_title %}لوحة التحكم{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">مرحباً بك، {{ user.get_full_name }}</h4>
+            <small class="text-muted">{{ user.get_role_display }}</small>
+        </div>
+    </div>
+</div>
+
+{% if user.role == 'admin' or user.role == 'clinic_manager' %}
+<!-- Admin Dashboard -->
+<div class="row mb-4">
+    <!-- Statistics Cards -->
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ total_patients }}</h5>
+                        <p class="card-text small mb-0">إجمالي المرضى</p>
+                    </div>
+                    <i class="bi bi-people fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ total_doctors }}</h5>
+                        <p class="card-text small mb-0">إجمالي الأطباء</p>
+                    </div>
+                    <i class="bi bi-person-badge fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ total_staff }}</h5>
+                        <p class="card-text small mb-0">إجمالي الموظفين</p>
+                    </div>
+                    <i class="bi bi-person-lines-fill fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ total_appointments }}</h5>
+                        <p class="card-text small mb-0">إجمالي المواعيد</p>
+                    </div>
+                    <i class="bi bi-calendar-event fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Appointments -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">مواعيد اليوم ({{ today_appointments }})</h6>
+                {% if today_appointments > 4 %}
+                <a href="{% url 'appointment_list' %}?date={{ today|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary">
+                    عرض الكل
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body" style="height: 400px; overflow-y: auto;">
+                {% if today_appointments_list %}
+                <div class="list-group list-group-flush">
+                    {% for appointment in today_appointments_list %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ appointment.patient.full_name }}</h6>
+                                <small class="text-muted">{{ appointment.appointment_time }} - {{ appointment.doctor.get_full_name }} - {{ appointment.get_status_display }}</small>
+                            </div>
+                            <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-primary">
+                                عرض
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-calendar-x text-muted mb-2" style="font-size: 1.5rem;"></i>
+                    <p class="text-muted mb-0">لا توجد مواعيد اليوم</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">المواعيد المعلقة ({{ pending_appointments }})</h6>
+                {% if pending_appointments > 4 %}
+                <a href="{% url 'appointment_list' %}?status=pending" class="btn btn-sm btn-outline-secondary">
+                    عرض الكل
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body" style="height: 400px; overflow-y: auto;">
+                {% if pending_by_doctor %}
+                {% for doctor, appointments in pending_by_doctor.items %}
+                <div class="mb-3">
+                    <h6 class="text-primary mb-2">{{ doctor.get_full_name }}</h6>
+                    <div class="list-group list-group-flush">
+                        {% for appointment in appointments %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ appointment.patient.full_name }}</h6>
+                                    <small class="text-muted">{{ appointment.appointment_date|date:"d/m/Y" }} - {{ appointment.appointment_time }}</small>
+                                </div>
+                                <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-warning">
+                                    تأكيد
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-check-circle text-success mb-2" style="font-size: 1.5rem;"></i>
+                    <p class="text-muted mb-0">جميع المواعيد مؤكدة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Staff Members -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">أعضاء الفريق</h6>
+            </div>
+            <div class="card-body">
+                {% if all_staff %}
+                <div class="row">
+                    {% for staff in all_staff %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <i class="bi bi-person-circle fs-1 text-primary mb-2"></i>
+                                <h6 class="card-title">{{ staff.get_full_name }}</h6>
+                                <p class="card-text small text-muted">{{ staff.get_role_display }}</p>
+                                <small class="text-muted">{{ staff.username }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-people text-muted mb-2" style="font-size: 2rem;"></i>
+                    <p class="text-muted">لا يوجد أعضاء فريق</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">إجراءات سريعة</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <a href="{% url 'patient_create' %}" class="btn btn-primary w-100">
+                            <i class="bi bi-person-plus me-2"></i>إضافة مريض
+                        </a>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="{% url 'appointment_create' %}" class="btn btn-success w-100">
+                            <i class="bi bi-calendar-plus me-2"></i>إضافة موعد
+                        </a>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="{% url 'medical_record_create' %}" class="btn btn-info w-100">
+                            <i class="bi bi-file-medical me-2"></i>إضافة سجل طبي
+                        </a>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="{% url 'payment_list' %}" class="btn btn-warning w-100">
+                            <i class="bi bi-cash me-2"></i>الدفعات
+                        </a>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="{% url 'patient_list' %}" class="btn btn-secondary w-100">
+                            <i class="bi bi-list me-2"></i>قائمة المرضى
+                        </a>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="{% url 'daily_report' %}" class="btn btn-info w-100">
+                            <i class="bi bi-file-earmark-spreadsheet me-2"></i>التقرير اليومي
+                        </a>
+                    </div>
+                    {% if user.role == 'admin' %}
+                    <div class="col-md-2">
+                        <a href="/admin/" class="btn btn-dark w-100">
+                            <i class="bi bi-gear me-2"></i>الإدارة
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif user.role == 'doctor' %}
+<!-- Doctor Dashboard -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ my_patients }}</h5>
+                        <p class="card-text small mb-0">مرضاي</p>
+                    </div>
+                    <i class="bi bi-people fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ today_appointments }}</h5>
+                        <p class="card-text small mb-0">مواعيد اليوم</p>
+                    </div>
+                    <i class="bi bi-calendar-event fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ total_appointments }}</h5>
+                        <p class="card-text small mb-0">إجمالي المواعيد</p>
+                    </div>
+                    <i class="bi bi-calendar-check fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Appointments -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">المواعيد القادمة</h6>
+            </div>
+            <div class="card-body">
+                {% if upcoming_appointments %}
+                <div class="list-group list-group-flush">
+                    {% for appointment in upcoming_appointments %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ appointment.patient.full_name }}</h6>
+                                <small class="text-muted">{{ appointment.appointment_date|date:"d/m/Y" }} - {{ appointment.appointment_time }}</small>
+                            </div>
+                            <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-primary">
+                                عرض
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-calendar-x text-muted mb-2" style="font-size: 1.5rem;"></i>
+                    <p class="text-muted mb-0">لا توجد مواعيد قادمة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">المرضى المضافون حديثاً</h6>
+            </div>
+            <div class="card-body">
+                {% if recent_patients %}
+                <div class="list-group list-group-flush">
+                    {% for patient in recent_patients %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ patient.full_name }}</h6>
+                                <small class="text-muted">{{ patient.file_number }} - {{ patient.created_at|date:"d/m/Y" }}</small>
+                            </div>
+                            <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-sm btn-outline-primary">
+                                عرض
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-person-plus text-muted mb-2" style="font-size: 1.5rem;"></i>
+                    <p class="text-muted mb-0">لا يوجد مرضى مضافون حديثاً</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Medical Records -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">السجلات الطبية الأخيرة</h6>
+            </div>
+            <div class="card-body">
+                {% if recent_records %}
+                <div class="row">
+                    {% for record in recent_records %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ record.patient.full_name }}</h6>
+                                <p class="card-text small mb-1">{{ record.diagnosis }}</p>
+                                <small class="text-muted">{{ record.visit_date|date:"d/m/Y H:i" }}</small>
+                                <a href="{% url 'medical_record_detail' record.pk %}" class="btn btn-sm btn-outline-primary mt-2">
+                                    عرض التفاصيل
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-file-medical text-muted mb-2" style="font-size: 2rem;"></i>
+                    <p class="text-muted">لا توجد سجلات طبية حديثة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif user.role == 'staff' %}
+<!-- Staff Dashboard -->
+<div class="row mb-4">
+    <!-- Statistics Cards -->
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ total_patients }}</h5>
+                        <p class="card-text small mb-0">إجمالي المرضى</p>
+                    </div>
+                    <i class="bi bi-people fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ today_appointments }}</h5>
+                        <p class="card-text small mb-0">مواعيد اليوم</p>
+                    </div>
+                    <i class="bi bi-calendar-event fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-1">{{ pending_appointments }}</h5>
+                        <p class="card-text small mb-0">مواعيد معلقة</p>
+                    </div>
+                    <i class="bi bi-clock fs-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Appointments -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">المواعيد المعلقة ({{ pending_appointments }})</h6>
+                {% if pending_appointments > 10 %}
+                <a href="{% url 'appointment_list' %}?status=pending" class="btn btn-sm btn-outline-secondary">
+                    عرض الكل
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body" style="height: 400px; overflow-y: auto;">
+                {% if pending_appointments_list %}
+                <div class="list-group list-group-flush">
+                    {% for appointment in pending_appointments_list %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ appointment.patient.full_name }}</h6>
+                                <small class="text-muted">{{ appointment.appointment_date|date:"d/m/Y" }} - {{ appointment.appointment_time }} - {{ appointment.doctor.get_full_name }}</small>
+                            </div>
+                            <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-warning">
+                                تأكيد
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-check-circle text-success mb-2" style="font-size: 1.5rem;"></i>
+                    <p class="text-muted mb-0">جميع المواعيد مؤكدة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">مواعيد اليوم</h6>
+            </div>
+            <div class="card-body">
+                {% if today_appointments_list %}
+                <div class="list-group list-group-flush">
+                    {% for appointment in today_appointments_list %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ appointment.patient.full_name }}</h6>
+                                <small class="text-muted">{{ appointment.appointment_time }} - {{ appointment.get_status_display }}</small>
+                            </div>
+                            <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-primary">
+                                عرض
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="bi bi-calendar-x text-muted mb-2" style="font-size: 1.5rem;"></i>
+                    <p class="text-muted mb-0">لا توجد مواعيد اليوم</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">إجراءات سريعة</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{% url 'patient_create' %}" class="btn btn-primary w-100">
+                            <i class="bi bi-person-plus me-2"></i>إضافة مريض
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'appointment_create' %}" class="btn btn-success w-100">
+                            <i class="bi bi-calendar-plus me-2"></i>إضافة موعد
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'patient_list' %}" class="btn btn-info w-100">
+                            <i class="bi bi-list me-2"></i>قائمة المرضى
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'appointment_list' %}" class="btn btn-secondary w-100">
+                            <i class="bi bi-calendar-event me-2"></i>قائمة المواعيد
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'payment_list' %}" class="btn btn-success w-100">
+                            <i class="bi bi-cash me-2"></i>الدفعات
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'daily_report' %}" class="btn btn-info w-100">
+                            <i class="bi bi-file-earmark-spreadsheet me-2"></i>التقرير اليومي
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Patients -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">المرضى المضافون حديثاً</h6>
+            </div>
+            <div class="card-body">
+                {% if recent_patients %}
+                <div class="row">
+                    {% for patient in recent_patients %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ patient.full_name }}</h6>
+                                <p class="card-text small mb-1">{{ patient.file_number }}</p>
+                                <small class="text-muted">{{ patient.created_at|date:"d/m/Y H:i" }}</small>
+                                <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-sm btn-outline-primary mt-2">
+                                    عرض التفاصيل
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-person-plus text-muted mb-2" style="font-size: 2rem;"></i>
+                    <p class="text-muted">لا يوجد مرضى مضافون حديثاً</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

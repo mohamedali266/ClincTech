@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block page_title %}تأكيد حذف الموعد{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    تأكيد حذف الموعد
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>تحذير!</strong> هذا الإجراء لا يمكن التراجع عنه.
+                </div>
+
+                <p class="mb-3">هل أنت متأكد من حذف الموعد التالي؟</p>
+
+                <div class="card border-warning">
+                    <div class="card-body">
+                        <h6 class="card-title">موعد للمريض: {{ appointment.patient.full_name }}</h6>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <p class="mb-1"><strong>الطبيب:</strong> {{ appointment.doctor.get_full_name }}</p>
+                                <p class="mb-1"><strong>تاريخ الموعد:</strong> {{ appointment.appointment_date }}</p>
+                            </div>
+                            <div class="col-sm-6">
+                                <p class="mb-1"><strong>وقت الموعد:</strong> {{ appointment.appointment_time }}</p>
+                                <p class="mb-1"><strong>الحالة:</strong> {{ appointment.get_status_display }}</p>
+                            </div>
+                        </div>
+                        {% if appointment.notes %}
+                        <p class="mb-0"><strong>ملاحظات:</strong> {{ appointment.notes }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-3" role="alert">
+                    <i class="bi bi-info-circle me-2"></i>
+                    سيتم حذف هذا الموعد نهائياً.
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>إلغاء
+                    </a>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('هل أنت متأكد تماماً من حذف هذا الموعد؟ لا يمكن التراجع عن هذا الإجراء.')">
+                            <i class="bi bi-trash me-2"></i>حذف الموعد نهائياً
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back Button -->
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{% url 'appointment_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>العودة لقائمة المواعيد
+        </a>
+    </div>
+</div>
+{% endblock %}

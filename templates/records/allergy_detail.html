@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block page_title %}تفاصيل الحساسية{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">تفاصيل الحساسية</h4>
+            <div>
+                <a href="{% url 'allergy_update' allergy.pk %}" class="btn btn-warning me-2">
+                    <i class="bi bi-pencil me-2"></i>تعديل
+                </a>
+                <a href="{% url 'allergy_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-right me-2"></i>العودة للقائمة
+                </a>
+            </div>
+        </div>
+
+        <!-- Allergy Details -->
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">معلومات المريض</h6>
+                        <p><strong>اسم المريض:</strong> {{ allergy.patient.full_name }}</p>
+                        <p><strong>رقم الملف:</strong> {{ allergy.patient.file_number }}</p>
+                        <p><strong>رقم الهاتف:</strong> {{ allergy.patient.phone }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">تفاصيل الحساسية</h6>
+                        <p><strong>المادة المسببة:</strong> {{ allergy.allergen }}</p>
+                        <p>
+                            <strong>مستوى الخطورة:</strong>
+                            {% if allergy.severity == 'severe' %}
+                                <span class="badge bg-danger">خطير</span>
+                            {% elif allergy.severity == 'moderate' %}
+                                <span class="badge bg-warning text-dark">متوسط</span>
+                            {% else %}
+                                <span class="badge bg-success">خفيف</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>تاريخ التشخيص:</strong>
+                            {% if allergy.diagnosed_date %}
+                                {{ allergy.diagnosed_date|date:"d/m/Y" }}
+                            {% else %}
+                                غير محدد
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-muted mb-3">رد الفعل التحسسي</h6>
+                        <p>{{ allergy.reaction|linebreaks }}</p>
+                    </div>
+                </div>
+
+                {% if allergy.notes %}
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-muted mb-3">ملاحظات</h6>
+                        <p>{{ allergy.notes|linebreaks }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-12">
+                        <small class="text-muted">
+                            <strong>تاريخ الإنشاء:</strong> {{ allergy.created_at|date:"d/m/Y H:i" }} |
+                            <strong>آخر تحديث:</strong> {{ allergy.updated_at|date:"d/m/Y H:i" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Button -->
+        <div class="mt-4">
+            <a href="{% url 'allergy_delete' allergy.pk %}" class="btn btn-danger"
+               onclick="return confirm('هل أنت متأكد من حذف هذه الحساسية؟')">
+                <i class="bi bi-trash me-2"></i>حذف الحساسية
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

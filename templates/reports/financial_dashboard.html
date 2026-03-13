@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block page_title %}لوحة التقارير المالية{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">لوحة التقارير المالية</h4>
+            <div class="btn-group">
+                <a href="{% url 'daily_report' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-calendar-day me-1"></i>اليومية
+                </a>
+                <a href="{% url 'weekly_report' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-calendar-week me-1"></i>الأسبوعية
+                </a>
+                <a href="{% url 'monthly_report' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-calendar-month me-1"></i>الشهرية
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">إيرادات اليوم</h6>
+                        <h3 class="mb-0">{{ today_income|floatformat:2 }} ج.م</h3>
+                    </div>
+                    <i class="bi bi-currency-dollar display-4 opacity-50"></i>
+                </div>
+                <small class="mt-2 d-block">{{ today_invoices }} فاتورة</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">إيرادات الشهر</h6>
+                        <h3 class="mb-0">{{ month_income|floatformat:2 }} ج.م</h3>
+                    </div>
+                    <i class="bi bi-graph-up display-4 opacity-50"></i>
+                </div>
+                <small class="mt-2 d-block">{{ month_invoices }} فاتورة | {{ month_patients }} مريض جديد</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">إيرادات الأسبوع</h6>
+                        <h3 class="mb-0">{{ week_income|floatformat:2 }} ج.م</h3>
+                    </div>
+                    <i class="bi bi-bar-chart-line display-4 opacity-50"></i>
+                </div>
+                <small class="mt-2 d-block">{{ week_appointments }} موعد</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">مواعيد اليوم</h6>
+                        <h3 class="mb-0">{{ today_appointments }}</h3>
+                    </div>
+                    <i class="bi bi-calendar-check display-4 opacity-50"></i>
+                </div>
+                <small class="mt-2 d-block">موعد اليوم</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Methods & Service Types -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">طرق الدفع (اليوم)</h5>
+            </div>
+            <div class="card-body">
+                {% if payment_methods %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>طريقة الدفع</th>
+                                <th>المبلغ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for method in payment_methods %}
+                            <tr>
+                                <td>
+                                    {% if method.payment_method == 'cash' %}
+                                        <i class="bi bi-cash me-1"></i>نقدي
+                                    {% elif method.payment_method == 'card' %}
+                                        <i class="bi bi-credit-card me-1"></i>بطاقة ائتمان
+                                    {% elif method.payment_method == 'bank_transfer' %}
+                                        <i class="bi bi-bank me-1"></i>تحويل بنكي
+                                    {% elif method.payment_method == 'check' %}
+                                        <i class="bi bi-file-earmark-text me-1"></i>شيك
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ method.total|floatformat:2 }} ج.م</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-wallet2 display-4 mb-2"></i>
+                    <p class="mb-0">لا توجد مدفوعات اليوم</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">أنواع الخدمات (الشهر)</h5>
+            </div>
+            <div class="card-body">
+                {% if service_types %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>نوع الخدمة</th>
+                                <th>عدد</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for service in service_types %}
+                            <tr>
+                                <td>
+                                    {% if service.service_type == 'examination' %}
+                                        <i class="bi bi-search me-1"></i>كشف
+                                    {% elif service.service_type == 'consultation' %}
+                                        <i class="bi bi-chat-dots me-1"></i>استشارة
+                                    {% elif service.service_type == 'follow_up' %}
+                                        <i class="bi bi-arrow-repeat me-1"></i>متابعة
+                                    {% else %}
+                                        {{ service.service_type }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ service.count }}</td>
+                                <td><strong>{{ service.total|floatformat:2 }} ج.م</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-clipboard-pulse display-4 mb-2"></i>
+                    <p class="mb-0">لا توجد خدمات هذا الشهر</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row">
+    <div class="col-md-3">
+        <a href="{% url 'daily_report' %}" class="card text-decoration-none">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-calendar-day display-4 text-primary mb-3"></i>
+                <h5>تقرير اليومية</h5>
+                <p class="text-muted mb-0">عرض تفاصيل اليوم</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'weekly_report' %}" class="card text-decoration-none">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-calendar-week display-4 text-success mb-3"></i>
+                <h5>تقرير الأسبوع</h5>
+                <p class="text-muted mb-0">عرض تفاصيل الأسبوع</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'monthly_report' %}" class="card text-decoration-none">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-calendar-month display-4 text-info mb-3"></i>
+                <h5>تقرير الشهر</h5>
+                <p class="text-muted mb-0">عرض تفاصيل الشهر</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'doctor_performance' %}" class="card text-decoration-none">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-people-fill display-4 text-warning mb-3"></i>
+                <h5>أداء الأطباء</h5>
+                <p class="text-muted mb-0">تقرير أداء الأطباء</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

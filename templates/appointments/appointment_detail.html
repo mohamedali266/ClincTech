@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block page_title %}تفاصيل الموعد{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Appointment Details -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">تفاصيل الموعد</h5>
+                <div>
+                    <a href="{% url 'appointment_update' appointment.pk %}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil me-1"></i>تعديل
+                    </a>
+                    <a href="{% url 'appointment_delete' appointment.pk %}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('هل أنت متأكد من حذف هذا الموعد؟')">
+                        <i class="bi bi-trash me-1"></i>حذف
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Patient and Doctor Information -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">المريض</h6>
+                        <p class="mb-1"><strong>{{ appointment.patient.full_name }}</strong></p>
+                        <p class="text-muted small mb-0">{{ appointment.patient.age }} سنة، {{ appointment.patient.get_gender_display }}</p>
+                        <p class="text-muted small">رقم الملف: {{ appointment.patient.file_number }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">الطبيب</h6>
+                        <p class="mb-1"><strong>{{ appointment.doctor.get_full_name }}</strong></p>
+                        {% if appointment.doctor.specialization %}
+                        <p class="text-muted small mb-0">{{ appointment.doctor.specialization }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Appointment Information -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">تاريخ الموعد</h6>
+                        <p class="mb-1">{{ appointment.appointment_date|date:"l، d F Y" }}</p>
+                        <p class="text-muted small">{{ appointment.appointment_time|date:"H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">حالة الموعد</h6>
+                        {% if appointment.status == 'pending' %}
+                            <span class="badge bg-warning">قيد الانتظار</span>
+                        {% elif appointment.status == 'confirmed' %}
+                            <span class="badge bg-info">مؤكد</span>
+                        {% elif appointment.status == 'completed' %}
+                            <span class="badge bg-success">مكتمل</span>
+                        {% elif appointment.status == 'cancelled' %}
+                            <span class="badge bg-danger">ملغي</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Timestamps -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">تاريخ الإنشاء</h6>
+                        <p class="mb-0">{{ appointment.created_at|date:"l، d F Y" }}</p>
+                        <p class="text-muted small">{{ appointment.created_at|date:"H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">آخر تحديث</h6>
+                        <p class="mb-0">{{ appointment.updated_at|date:"l، d F Y" }}</p>
+                        <p class="text-muted small">{{ appointment.updated_at|date:"H:i" }}</p>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                {% if appointment.notes %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">ملاحظات:</label>
+                    <div class="border rounded p-3 bg-light">
+                        {{ appointment.notes }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Sidebar -->
+    <div class="col-lg-4">
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">إجراءات سريعة</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'patient_detail' appointment.patient.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-person me-2"></i>عرض المريض
+                    </a>
+                    <a href="{% url 'appointment_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-list me-2"></i>جميع المواعيد
+                    </a>
+                    <a href="{% url 'medical_record_create' %}" class="btn btn-outline-success">
+                        <i class="bi bi-clipboard-plus me-2"></i>إضافة سجل طبي
+                    </a>
+                    {% if appointment.status == 'pending' %}
+                    <button class="btn btn-outline-info" id="confirmBtn" onclick="changeStatus('confirmed')">
+                        <i class="bi bi-check-circle me-2"></i>تأكيد الموعد
+                    </button>
+                    {% elif appointment.status == 'confirmed' %}
+                    <button class="btn btn-outline-success" id="completeBtn" onclick="changeStatus('completed')">
+                        <i class="bi bi-check2-all me-2"></i>إكمال الموعد
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Change Form (Hidden) -->
+        <form id="statusForm" method="post" style="display: none;">
+            {% csrf_token %}
+            <input type="hidden" name="status" id="statusInput">
+        </form>
+
+        <!-- Appointment Summary -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">ملخص الموعد</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border rounded p-2">
+                            <div class="h5 mb-0">{{ appointment.appointment_date|date:"d" }}</div>
+                            <small class="text-muted">{{ appointment.appointment_date|date:"M" }}</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="border rounded p-2">
+                            <div class="h5 mb-0">{{ appointment.appointment_time|date:"H:i" }}</div>
+                            <small class="text-muted">الوقت</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back Button -->
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{% url 'appointment_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>العودة للمواعيد
+        </a>
+    </div>
+</div>
+
+<script>
+async function changeStatus(newStatus) {
+    if (confirm('هل أنت متأكد من تغيير حالة الموعد؟')) {
+        // Disable the button and show loading state
+        const btn = event.target.closest('button');
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>جاري التحديث...';
+
+        try {
+            // Send AJAX request
+            const response = await fetch(window.location.href, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: `status=${newStatus}`
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Show success message
+                showToast(data.message, 'success');
+
+                // Change button to success state
+                btn.className = 'btn btn-success';
+                btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>تم';
+
+                // Update status badge
+                const statusBadge = document.querySelector('.card-body .badge');
+                if (statusBadge) {
+                    statusBadge.className = 'badge bg-success';
+                    statusBadge.textContent = data.status_display;
+                }
+
+                // Hide the button after 3 seconds and reload
+                setTimeout(() => {
+                    btn.style.display = 'none';
+                    // Check if we need to show a new button
+                    updateButtons(newStatus);
+                    // Reload page after another 2 seconds
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                }, 3000);
+
+            } else {
+                // Show error message
+                showToast(data.message || 'حدث خطأ أثناء تحديث الحالة', 'danger');
+                // Restore button
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+
+        } catch (error) {
+            console.error('Error:', error);
+            showToast('حدث خطأ في الاتصال', 'danger');
+            // Restore button
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+        }
+    }
+}
+
+function updateButtons(currentStatus) {
+    const buttonContainer = document.querySelector('.d-grid.gap-2');
+
+    if (currentStatus === 'confirmed') {
+        // Show complete button
+        const completeBtn = document.createElement('button');
+        completeBtn.className = 'btn btn-outline-success';
+        completeBtn.onclick = () => changeStatus('completed');
+        completeBtn.innerHTML = '<i class="bi bi-check2-all me-2"></i>إكمال الموعد';
+        buttonContainer.appendChild(completeBtn);
+    }
+}
+
+// Toast notification function
+function showToast(message, type = 'info') {
+    const toastContainer = document.createElement('div');
+    toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+    toastContainer.style.zIndex = '9999';
+
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-white bg-${type} border-0`;
+    toast.setAttribute('role', 'alert');
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">${message}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+
+    toastContainer.appendChild(toast);
+    document.body.appendChild(toastContainer);
+
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+
+    // Remove toast after it's hidden
+    toast.addEventListener('hidden.bs.toast', () => {
+        toastContainer.remove();
+    });
+}
+</script>
+{% endblock %}

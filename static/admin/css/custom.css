@@ -1,0 +1,28 @@
+/* Custom Admin Styles */
+
+#header {
+    background-color: #007bff !important; /* Bootstrap primary blue */
+    color: white !important;
+}
+
+#header a {
+    color: white !important;
+}
+
+#site-name a {
+    color: white !important;
+    font-weight: bold;
+}
+
+#user-tools a {
+    color: white !important;
+}
+
+#user-tools a:hover {
+    color: #e9ecef !important;
+}
+
+/* Optional: Change login page background */
+.login #container {
+    background-color: #f8f9fa;
+}

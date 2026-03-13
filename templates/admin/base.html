@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+
+{% load static %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="{% static 'admin/css/custom.css' %}">
+<style>
+    #header {
+        background-color: {{ clinic_settings.navbar_color }} !important;
+        color: white !important;
+    }
+    #header a {
+        color: white !important;
+    }
+    #site-name a {
+        color: white !important;
+        font-weight: bold;
+    }
+    #user-tools a {
+        color: white !important;
+    }
+    #user-tools a:hover {
+        color: #e9ecef !important;
+    }
+</style>
+{% endblock %}

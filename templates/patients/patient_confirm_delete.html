@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block page_title %}تأكيد حذف المريض{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    تأكيد حذف المريض
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>تحذير!</strong> هذا الإجراء لا يمكن التراجع عنه.
+                </div>
+
+                <p class="mb-3">هل أنت متأكد من حذف المريض التالي؟</p>
+
+                <div class="card border-warning">
+                    <div class="card-body">
+                        <h6 class="card-title">{{ patient.full_name }}</h6>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <p class="mb-1"><strong>رقم الملف:</strong> {{ patient.file_number }}</p>
+                                <p class="mb-1"><strong>العمر:</strong> {{ patient.age }} سنة</p>
+                            </div>
+                            <div class="col-sm-6">
+                                <p class="mb-1"><strong>الجنس:</strong> {{ patient.get_gender_display }}</p>
+                                <p class="mb-1"><strong>رقم الهاتف:</strong> {{ patient.phone }}</p>
+                            </div>
+                        </div>
+                        {% if patient.email %}
+                        <p class="mb-0"><strong>البريد الإلكتروني:</strong> {{ patient.email }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-3" role="alert">
+                    <i class="bi bi-info-circle me-2"></i>
+                    سيتم حذف جميع المواعيد والسجلات الطبية المرتبطة بهذا المريض.
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>إلغاء
+                    </a>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('هل أنت متأكد تماماً من حذف هذا المريض؟ لا يمكن التراجع عن هذا الإجراء.')">
+                            <i class="bi bi-trash me-2"></i>حذف المريض نهائياً
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back Button -->
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>العودة لقائمة المرضى
+        </a>
+    </div>
+</div>
+{% endblock %}

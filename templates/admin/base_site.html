@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ clinic_settings.clinic_name }} | {{ title }}{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    {% if clinic_settings.logo %}
+        <a href="{% url 'admin:index' %}"><img src="{{ clinic_settings.logo.url }}" alt="{{ clinic_settings.clinic_name }}" style="height: 40px; margin-right: 10px;">{{ clinic_settings.clinic_name }}</a>
+    {% else %}
+        <a href="{% url 'admin:index' %}">{{ clinic_settings.clinic_name }}</a>
+    {% endif %}
+</h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

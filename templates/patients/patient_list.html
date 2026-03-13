@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block page_title %}إدارة المرضى{% endblock %}
+
+{% block content %}
+<!-- Search and Filter Section -->
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">
+            <i class="bi bi-search me-2"></i>البحث والتصفية
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="id_name" class="form-label">الاسم</label>
+                <input type="text" name="name" value="{{ filter.form.name.value|default_if_none:'' }}"
+                       class="form-control" id="id_name" placeholder="أدخل الاسم"
+                       autocomplete="off" list="name-suggestions">
+                <datalist id="name-suggestions">
+                    {% for patient in page_obj %}
+                    <option value="{{ patient.full_name }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="col-md-3">
+                <label for="id_file_number" class="form-label">رقم الملف</label>
+                <input type="text" name="file_number" value="{{ filter.form.file_number.value|default_if_none:'' }}"
+                       class="form-control" id="id_file_number" placeholder="رقم الملف"
+                       autocomplete="off" list="file-number-suggestions">
+                <datalist id="file-number-suggestions">
+                    {% for patient in page_obj %}
+                    <option value="{{ patient.file_number }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="col-md-3">
+                <label for="id_phone" class="form-label">رقم الهاتف</label>
+                <input type="text" name="phone" value="{{ filter.form.phone.value|default_if_none:'' }}"
+                       class="form-control" id="id_phone" placeholder="رقم الهاتف"
+                       autocomplete="off" list="phone-suggestions">
+                <datalist id="phone-suggestions">
+                    {% for patient in page_obj %}
+                    <option value="{{ patient.phone }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="col-md-3">
+                <label for="id_gender" class="form-label">الجنس</label>
+                <select name="gender" class="form-select" id="id_gender">
+                    <option value="">الكل</option>
+                    <option value="M" {% if filter.form.gender.value == 'M' %}selected{% endif %}>ذكر</option>
+                    <option value="F" {% if filter.form.gender.value == 'F' %}selected{% endif %}>أنثى</option>
+                </select>
+            </div>
+
+            <div class="col-12">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-2"></i>بحث
+                    </button>
+                    <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-2"></i>مسح البحث
+                    </a>
+                    <a href="{% url 'patient_create' %}" class="btn btn-success ms-auto">
+                        <i class="bi bi-plus-circle me-2"></i>إضافة مريض جديد
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Patients List -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-people me-2"></i>قائمة المرضى
+            {% if page_obj %}
+                <span class="badge bg-primary ms-2">{{ page_obj.paginator.count }} مريض</span>
+            {% endif %}
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-people me-2"></i>قائمة المرضى
+                </h5>
+                <a href="{% url 'patient_create' %}" class="btn btn-success btn-sm">
+                    <i class="bi bi-plus-circle me-2"></i>إضافة مريض جديد
+                </a>
+            </div>
+            <div class="card-body">
+                {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>رقم الملف</th>
+                                <th>الاسم</th>
+                                <th>رقم الهاتف</th>
+                                <th>العمر</th>
+                                <th>الجنس</th>
+                                <th>الطبيب المسؤول</th>
+                                <th>تاريخ الإنشاء</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in page_obj %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-primary">{{ patient.file_number }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ patient.full_name }}</strong>
+                                </td>
+                                <td>{{ patient.phone }}</td>
+                                <td>{{ patient.age }} سنة</td>
+                                <td>
+                                    {% if patient.gender == 'M' %}
+                                        <span class="badge bg-info">ذكر</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">أنثى</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if patient.assigned_doctor %}
+                                        {{ patient.assigned_doctor.get_full_name }}
+                                    {% else %}
+                                        <span class="text-muted">غير محدد</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ patient.created_at|date:"d/m/Y" }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-outline-primary"
+                                           title="عرض التفاصيل">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{% url 'patient_update' patient.pk %}" class="btn btn-outline-warning"
+                                           title="تعديل">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'patient_delete' patient.pk %}" class="btn btn-outline-danger"
+                                           title="حذف" onclick="return confirm('هل أنت متأكد من حذف هذا المريض؟')">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Patient pagination" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if filter.form.data %}page={{ page_obj.previous_page_number }}{% for key, value in filter.form.data.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}page={{ page_obj.previous_page_number }}{% endif %}">
+                                السابق
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if filter.form.data %}page={{ num }}{% for key, value in filter.form.data.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}page={{ num }}{% endif %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if filter.form.data %}page={{ page_obj.next_page_number }}{% for key, value in filter.form.data.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% else %}page={{ page_obj.next_page_number }}{% endif %}">
+                                التالي
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-person-x display-4 text-muted mb-3"></i>
+                    <h5 class="text-muted">لا توجد مرضى</h5>
+                    <p class="text-muted">ابدأ بإضافة مريض جديد</p>
+                    <a href="{% url 'patient_create' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>إضافة المريض الأول
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+{% endblock %}

@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+
+{% block page_title %}تفاصيل المريض: {{ patient.full_name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Patient Information -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">معلومات المريض</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="bi bi-person-circle display-4 text-primary"></i>
+                    <h4 class="mt-2">{{ patient.full_name }}</h4>
+                </div>
+
+                <table class="table table-sm">
+                    <tr>
+                        <td><strong>رقم الملف:</strong></td>
+                        <td>
+                            <span class="badge bg-primary fs-6">{{ patient.file_number }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>العمر:</strong></td>
+                        <td>{{ patient.age }} سنة</td>
+                    </tr>
+                    <tr>
+                        <td><strong>الجنس:</strong></td>
+                        <td>
+                            {% if patient.gender == 'M' %}
+                                <span class="badge bg-primary">ذكر</span>
+                            {% else %}
+                                <span class="badge bg-danger">أنثى</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>رقم الهاتف:</strong></td>
+                        <td>{{ patient.phone }}</td>
+                    </tr>
+                    {% if patient.email %}
+                    <tr>
+                        <td><strong>البريد الإلكتروني:</strong></td>
+                        <td>{{ patient.email }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if patient.address %}
+                    <tr>
+                        <td><strong>العنوان:</strong></td>
+                        <td>{{ patient.address }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td><strong>الطبيب المسؤول:</strong></td>
+                        <td>
+                            {% if patient.assigned_doctor %}
+                                {{ patient.assigned_doctor.get_full_name }}
+                            {% else %}
+                                <span class="text-muted">غير محدد</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>تاريخ التسجيل:</strong></td>
+                        <td>{{ patient.created_at|date:"d/m/Y" }}</td>
+                    </tr>
+                </table>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'patient_update' patient.pk %}" class="btn btn-warning">
+                        <i class="bi bi-pencil me-2"></i>تعديل البيانات
+                    </a>
+                    <a href="{% url 'patient_delete' patient.pk %}" class="btn btn-danger"
+                       onclick="return confirm('هل أنت متأكد من حذف هذا المريض؟')">
+                        <i class="bi bi-trash me-2"></i>حذف المريض
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical History -->
+        {% if patient.medical_history %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">التاريخ الطبي</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ patient.medical_history }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Notes -->
+        {% if patient.notes %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">ملاحظات</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ patient.notes }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Appointments and Medical Records -->
+    <div class="col-lg-8">
+        <!-- Appointments -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">المواعيد</h5>
+                <a href="{% url 'appointment_create' %}?patient={{ patient.pk }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-calendar-plus me-1"></i>إضافة موعد
+                </a>
+            </div>
+            <div class="card-body">
+                {% if appointments %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>التاريخ والوقت</th>
+                                <th>الطبيب</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>
+                                    <div>{{ appointment.appointment_date|date:"d/m/Y" }}</div>
+                                    <small class="text-muted">{{ appointment.appointment_time }}</small>
+                                </td>
+                                <td>{{ appointment.doctor.get_full_name }}</td>
+                                <td>
+                                    {% if appointment.status == 'pending' %}
+                                        <span class="badge bg-warning">قيد الانتظار</span>
+                                    {% elif appointment.status == 'confirmed' %}
+                                        <span class="badge bg-info">مؤكد</span>
+                                    {% elif appointment.status == 'completed' %}
+                                        <span class="badge bg-success">مكتمل</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">ملغي</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-info">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-calendar-x text-muted mb-2" style="font-size: 2rem;"></i>
+                    <p class="text-muted mb-2">لا توجد مواعيد</p>
+                    <a href="{% url 'appointment_create' %}?patient={{ patient.pk }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-calendar-plus me-1"></i>إضافة أول موعد
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Medical Records -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">السجلات الطبية</h5>
+                <a href="{% url 'medical_record_create' %}?patient={{ patient.pk }}" class="btn btn-sm btn-success">
+                    <i class="bi bi-file-medical me-1"></i>إضافة سجل طبي
+                </a>
+            </div>
+            <div class="card-body">
+                {% if medical_records %}
+                <div class="row">
+                    {% for record in medical_records %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-1">{{ record.diagnosis }}</h6>
+                                    <small class="text-muted">{{ record.visit_date|date:"d/m/Y" }}</small>
+                                </div>
+                                <p class="card-text small mb-2">
+                                    <strong>الطبيب:</strong> {{ record.doctor.get_full_name }}
+                                </p>
+                                {% if record.treatment %}
+                                <p class="card-text small mb-2">
+                                    <strong>العلاج:</strong> {{ record.treatment|truncatechars:50 }}
+                                </p>
+                                {% endif %}
+                                <a href="{% url 'medical_record_detail' record.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye me-1"></i>عرض التفاصيل
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-file-medical text-muted mb-2" style="font-size: 2rem;"></i>
+                    <p class="text-muted mb-2">لا توجد سجلات طبية</p>
+                    <a href="{% url 'medical_record_create' %}?patient={{ patient.pk }}" class="btn btn-sm btn-success">
+                        <i class="bi bi-file-medical me-1"></i>إضافة أول سجل طبي
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Allergies -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-danger me-2"></i>الحساسيات</h5>
+                <a href="{% url 'allergy_create' %}?patient={{ patient.pk }}" class="btn btn-sm btn-danger">
+                    <i class="bi bi-plus-circle me-1"></i>إضافة حساسية
+                </a>
+            </div>
+            <div class="card-body">
+                {% if allergies %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>المادة المسببة</th>
+                                <th>رد الفعل</th>
+                                <th>مستوى الخطورة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for allergy in allergies %}
+                            <tr>
+                                <td>{{ allergy.allergen }}</td>
+                                <td>{{ allergy.reaction|truncatechars:30 }}</td>
+                                <td>
+                                    {% if allergy.severity == 'severe' %}
+                                        <span class="badge bg-danger">خطير</span>
+                                    {% elif allergy.severity == 'moderate' %}
+                                        <span class="badge bg-warning text-dark">متوسط</span>
+                                    {% else %}
+                                        <span class="badge bg-success">خفيف</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'allergy_update' allergy.pk %}" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-check-circle text-success mb-2" style="font-size: 2rem;"></i>
+                    <p class="text-muted mb-0">لا توجد حساسيات مسجلة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Current Medications -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-capsule text-primary me-2"></i>الأدوية الحالية</h5>
+                <a href="{% url 'current_medication_create' %}?patient={{ patient.pk }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>إضافة دواء
+                </a>
+            </div>
+            <div class="card-body">
+                {% if current_medications %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>الدواء</th>
+                                <th>الجرعة</th>
+                                <th>التكرار</th>
+                                <th>تاريخ البدء</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for medication in current_medications %}
+                            <tr>
+                                <td>
+                                    {{ medication.medication_name }}
+                                    {% if medication.reason %}
+                                        <br><small class="text-muted">{{ medication.reason|truncatechars:20 }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ medication.dosage }}</td>
+                                <td>{{ medication.get_frequency_display }}</td>
+                                <td>{{ medication.start_date|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if medication.is_active %}
+                                        <span class="badge bg-success">نشط</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">غير نشط</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'current_medication_update' medication.pk %}" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-capsule text-muted mb-2" style="font-size: 2rem;"></i>
+                    <p class="text-muted mb-0">لا توجد أدوية مسجلة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back Button -->
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{% url 'patient_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>العودة لقائمة المرضى
+        </a>
+    </div>
+</div>
+{% endblock %}
